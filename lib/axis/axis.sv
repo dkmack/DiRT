@@ -45,14 +45,19 @@ interface axis_t
    //
    // Write active bus beat.
    //
+`ifndef SYNTHESIS
+   // xsim 2023.2: a write to an interface variable from a task declared in this interface does not wake
+   // continuous assignments that read it through a modport port; a reader in this scope restores the fanout.
+   always @(tdata, tvalid, tlast, tready) ;
+`endif
    task automatic write_beat;
       input logic [WIDTH-1:0] data; // Contents of tdata for this beat.
       input logic             last; // Assert tlast for this beat.
 
       begin
-         tdata = data;
-         tvalid = 1'b1;
-         tlast = last;
+         tdata <= data;
+         tvalid <= 1'b1;
+         tlast <= last;
          // Is slave ready to accept beat?
          @(posedge clk) while (~tready) @(posedge clk);
          // After accepting clock edge, de-assert ready.
@@ -68,7 +73,7 @@ interface axis_t
       output logic       last; // Assert tlast for this beat.
 
       begin
-         tready = 1'b1;
+         tready <= 1'b1;
 
          // Is master ready with active beat?
          @(posedge clk) while (~tvalid) @(posedge clk);
@@ -167,16 +172,21 @@ interface axis_user_t
    //
    // Write active bus beat.
    //
+`ifndef SYNTHESIS
+   // xsim 2023.2: a write to an interface variable from a task declared in this interface does not wake
+   // continuous assignments that read it through a modport port; a reader in this scope restores the fanout.
+   always @(tdata, tuser, tvalid, tlast, tready) ;
+`endif
    task automatic write_beat;
       input logic [WIDTH-1:0] data; // Contents of tdata for this beat.
       input logic [USER_WIDTH-1:0] user; // Contents of tuser for this beat.     
       input logic             last; // Assert tlast for this beat.
 
       begin
-         tdata = data;
-         tuser = user;
-         tvalid = 1'b1;
-         tlast = last;
+         tdata <= data;
+         tuser <= user;
+         tvalid <= 1'b1;
+         tlast <= last;
          // Is slave ready to accept beat?
          @(posedge clk) while (~tready) @(posedge clk);
          // After accepting clock edge, de-assert ready.
@@ -193,7 +203,7 @@ interface axis_user_t
       output logic       last; // Assert tlast for this beat.
 
       begin
-         tready = 1'b1;
+         tready <= 1'b1;
 
          // Is master ready with active beat?
          @(posedge clk) while (~tvalid) @(posedge clk);
@@ -290,14 +300,19 @@ interface axis_slave_t
    //
    // Write active bus beat.
    //
+`ifndef SYNTHESIS
+   // xsim 2023.2: a write to an interface variable from a task declared in this interface does not wake
+   // continuous assignments that read it through a modport port; a reader in this scope restores the fanout.
+   always @(tdata, tvalid, tlast, tready) ;
+`endif
    task automatic write_beat;
       input logic [WIDTH-1:0] data; // Contents of tdata for this beat.
       input logic             last; // Assert tlast for this beat.
 
       begin
-         tdata = data;
-         tvalid = 1'b1;
-         tlast = last;
+         tdata <= data;
+         tvalid <= 1'b1;
+         tlast <= last;
          // Is slave ready to accept beat?
          @(posedge clk) while (~tready) @(posedge clk);
          // After accepting clock edge, de-assert ready.
@@ -354,7 +369,7 @@ interface axis_master_t
       output logic       last; // Assert tlast for this beat.
 
       begin
-         tready = 1'b1;
+         tready <= 1'b1;
 
          // Is master ready with active beat?
          @(posedge clk) while (~tvalid) @(posedge clk);
@@ -400,14 +415,19 @@ interface axis_broadcast_t
    //
    // Write active bus beat.
    //
+`ifndef SYNTHESIS
+   // xsim 2023.2: a write to an interface variable from a task declared in this interface does not wake
+   // continuous assignments that read it through a modport port; a reader in this scope restores the fanout.
+   always @(tdata, tvalid, tlast) ;
+`endif
    task automatic write_beat;
       input logic [WIDTH-1:0] data; // Contents of tdata for this beat.
       input logic             last; // Assert tlast for this beat.
 
       begin
-         tdata = data;
-         tvalid = 1'b1;
-         tlast = last;
+         tdata <= data;
+         tvalid <= 1'b1;
+         tlast <= last;
          // After accepting clock edge, de-assert valid.
          @(posedge clk) #1 tvalid = 1'b0;
       end
